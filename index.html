@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuel cost calculator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Fuel Cost">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f191d">
+<meta name="claude:search" content="A dark, sage accented fuel cost calculator and trip planner. Work out trip cost or range for one-way or round trips, find your real km/L from odometer readings, and add fuel top-ups and tolls. Includes a dated Pakistan fuel price you can replace.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--ink:#eef6f0;--mute:#9db3a8;--line:#ffffff1c;--accent:#a8d5a2;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 15% 0,#3d5c4e,transparent 55%),radial-gradient(circle at 100% 60%,#1d3b45,transparent 50%),#0f191d;background-color:#0f191d;font:16px/1.4 Figtree,system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:18px 18px 100px}
+h1{font-size:1.1rem;font-weight:400;text-align:center;margin:0 0 26px}
+#out{position:relative;border-radius:18px;padding:22px;text-align:center;background:linear-gradient(165deg,#24706a,#86b980);box-shadow:0 18px 36px #0007;margin-bottom:20px}
+#out:before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:9px;border-radius:12px 12px 0 0;background:#ffffff26}
+#out b{display:block;font-size:3rem;font-weight:300;line-height:1.15;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:10px}
+.f{display:block;border-bottom:1px solid var(--line);padding:10px 0 6px}
+.f span,small{display:block;font-size:.8rem;color:var(--mute)}
+input{width:100%;min-width:0;font:inherit;font-size:1.25rem;background:none;border:0;color:var(--ink);padding:4px 0}
+.seg{display:flex;gap:4px;background:#ffffff12;padding:4px;border-radius:30px;margin:12px 0 2px}
+button{font:inherit;color:var(--mute);background:none;border:0;cursor:pointer}
+.seg button{flex:1;border-radius:30px;padding:8px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#10201a;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+h2{font-size:1rem;font-weight:600;margin:22px 0 0}
+.toll{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.toll input:nth-child(2){width:100px;flex:none}
+.link{color:var(--accent);padding:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d1519f2;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;padding:16px 4px;border-top:2px solid transparent}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+[hidden]{display:none!important}
+.seg button[aria-pressed=true]{background:#a8d5a22e;color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.pick button{text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:#ffffff0a;color:var(--ink);font-weight:600}
+.pick button i{display:block;font-style:normal;font-size:1.7rem}
+.pick button small{font-weight:400}
+.pick button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#10201a}
+.pick button[aria-pressed=true] small{color:#24402f}
+.box{background:#ffffff0a;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.box>h2{margin:0;color:var(--accent)}
+.box>h2~h2{margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<section id="out" aria-live="polite"></section>
+
+<div data-tab="calc">
+  <div class="pick" data-g="mode"><button data-v="trip"><i aria-hidden="true">💰</i>Trip cost<small>I know the distance</small></button><button data-v="range"><i aria-hidden="true">🛣️</i>How far can I go?<small>I know my money or fuel</small></button></div>
+</div>
+<div class="box" data-tab="calc plan">
+  <h2>Your journey</h2>
+  <div class="seg" data-g="way"><button data-v="1">One-way</button><button data-v="2">Round trip</button></div>
+  <div data-tab="calc">
+  <div class="seg" data-g="by" id="by"><button data-v="money">By amount (Rs)</button><button data-v="litres">By litres</button></div>
+  <label class="f" id="distf"><span>One-way distance (km)</span><input data-k="dist" type="number" inputmode="decimal"></label>
+  <label class="f" id="qtyf"><span id="qlabel"></span><input data-k="qty" type="number" inputmode="decimal"></label>
+  </div>
+  <label class="f" data-tab="plan"><span>One-way distance (km)</span><input data-k="dist" type="number" inputmode="decimal"></label>
+</div>
+
+<div class="box" data-tab="calc plan">
+  <h2>Your mileage</h2>
+  <div class="seg" data-g="src"><button data-v="manual">Enter average</button><button data-v="odo">Average calculator</button></div>
+  <label class="f" id="manualf"><span>Average mileage (km/L)</span><input data-k="kmpl" type="number" inputmode="decimal"></label>
+  <div id="odof">
+    <label class="f"><span>Start odometer (km)</span><input data-k="start" type="number" inputmode="decimal"></label>
+    <label class="f"><span>End odometer (km)</span><input data-k="end" type="number" inputmode="decimal"></label>
+    <div class="seg" data-g="used"><button data-v="litres">Litres topped up</button><button data-v="money">Rupees spent</button></div>
+    <label class="f"><span id="ulabel"></span><input data-k="used" type="number" inputmode="decimal"></label>
+    <small id="avg"></small>
+  </div>
+</div>
+
+<div class="box" data-tab="plan">
+  <h2>Fuel topped up for this trip</h2>
+  <div class="seg" data-g="top"><button data-v="litres">In litres</button><button data-v="money">In rupees</button></div>
+  <label class="f"><span id="tlabel"></span><input data-k="topup" type="number" inputmode="decimal"></label>
+  <h2>Tolls</h2>
+  <div id="tolls"></div>
+  <button class="link" id="add">+ Add toll plaza</button>
+  <div id="retf"><small>Tolls on the way back</small><div class="seg" data-g="ret"><button data-v="same">Same as going</button><button data-v="listed">Already listed above</button></div></div>
+</div>
+
+<div class="box" data-tab="calc plan">
+  <h2>Fuel price</h2>
+  <div class="seg" data-g="fuel"><button data-v="petrol">Petrol</button><button data-v="diesel">Diesel</button></div>
+  <label class="f"><span>Fuel price (Rs per litre)</span><input id="price" type="number" inputmode="decimal"></label>
+  <small id="note"></small><button class="link" id="reset">Use saved price</button>
+</div>
+</main>
+<nav data-g="tab"><button data-v="calc">Calculator</button><button data-v="plan">Trip planner</button></nav>
+<script>
+const SNAP={petrol:302,diesel:313},DATE="23 December 2026";
+const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
+let s={tab:"calc",mode:"trip",way:"1",by:"money",src:"manual",used:"litres",top:"litres",ret:"same",fuel:"petrol",kmpl:"",own:{},v:{},tolls:[]};
+try{Object.assign(s,JSON.parse(localStorage.getItem("fuelcalc"))||{})}catch(e){}
+s.v=s.v||{};
+const num=(n,d=2)=>n.toLocaleString("en-PK",{maximumFractionDigits:d});
+const n=k=>Math.max(0,+(k=="kmpl"?s.kmpl:s.v[k==="qty"?s.by:k])||0);
+const price=()=>Math.max(0,+(s.own[s.fuel]??SNAP[s.fuel])||0);
+const card=(label,big,...rest)=>label+"<b>"+big+"</b><div class='stats'>"+rest.map(x=>"<span>"+x+"</span>").join("")+"</div>";
+function calc(){
+  const p=price(),w=+s.way;
+  const used=s.used=="litres"?n("used"):p?n("used")/p:0,run=n("end")-n("start");
+  const odo=run>0&&used>0?run/used:0,k=s.src=="odo"?odo:n("kmpl");
+  $("avg").textContent=odo?"Your average is "+num(odo)+" km/L over "+num(run)+" km.":"Fill the tank, note the odometer, then refill to full later. Enter both readings and the refill.";
+  const d=n("dist")*w,need=k?d/k:0;
+  let h="Enter your mileage, price and "+(s.tab=="calc"&&s.mode=="range"?"amount or litres":"distance")+" to see the result.";
+  if(s.tab=="calc"&&s.mode=="range"){
+    const q=n("qty"),l=s.by=="litres"?q:p?q/p:0;
+    if(k&&p&&l)h=card("You can travel",num(l*k/w,1)+" km",w==2?"each way, and back":"one-way",s.by=="money"?num(l)+" L of fuel":"Rs "+num(l*p,0)+" of fuel");
+  }else if(k&&p&&d){
+    const fuel=need*p;
+    if(s.tab=="calc")h=card("Total fuel cost","Rs "+num(fuel,0),num(need)+" L required",num(d)+" km");
+    else{
+      const toll=s.tolls.reduce((a,t)=>a+Math.max(0,+t.a||0),0)*(w==2&&s.ret=="same"?2:1);
+      const have=s.top=="litres"?n("topup"):n("topup")/p,gap=need-have;
+      h=card("Total trip cost","Rs "+num(fuel+toll,0),"Fuel Rs "+num(fuel,0),"Tolls Rs "+num(toll,0),num(need)+" L for "+num(d)+" km",gap>0?"Still to buy "+num(gap)+" L (Rs "+num(gap*p,0)+")":"Top-up is enough, "+num(-gap)+" L spare");
+    }
+  }
+  $("out").innerHTML=h;
+  try{localStorage.setItem("fuelcalc",JSON.stringify(s))}catch(e){}
+}
+function note(){
+  const mine=s.own[s.fuel]!==undefined;
+  $("note").textContent=(navigator.onLine?"":"You’re offline. ")+(mine?"Using your price.":"Saved price as of "+DATE+". Edit it to match the pump.");
+  $("reset").hidden=!mine;
+}
+function tolls(){
+  $("tolls").textContent="";
+  s.tolls.forEach((t,i)=>{
+    const r=document.createElement("div");r.className="toll";
+    r.innerHTML="<input aria-label='Toll plaza name' placeholder='Plaza name'><input aria-label='Toll in rupees' placeholder='Rs' type='number' inputmode='decimal'><button aria-label='Remove toll'>✕</button>";
+    const [a,b,x]=r.children;a.value=t.n;b.value=t.a;
+    a.oninput=()=>{t.n=a.value;calc()};b.oninput=()=>{t.a=b.value;calc()};
+    x.onclick=()=>{s.tolls.splice(i,1);tolls();calc()};
+    $("tolls").append(r);
+  });
+}
+function draw(){
+  all("[data-g] button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==s[b.parentNode.dataset.g]));
+  all("[data-tab]").forEach(e=>e.hidden=!e.dataset.tab.includes(s.tab));
+  const range=s.mode=="range";
+  $("by").hidden=$("qtyf").hidden=!range;$("distf").hidden=range;
+  $("manualf").hidden=s.src!="manual";$("odof").hidden=s.src!="odo";
+  $("retf").hidden=s.way!="2";
+  $("title").textContent=s.tab=="calc"?"Fuel cost calculator":"Trip planner";
+  $("qlabel").textContent=s.by=="money"?"Total amount (Rs)":"Fuel (litres)";
+  $("ulabel").textContent=s.used=="litres"?"Litres topped up":"Rupees spent";
+  $("tlabel").textContent=s.top=="litres"?"Litres topped up":"Rupees of fuel topped up";
+  all("[data-k]").forEach(i=>{const k=i.dataset.k;i.value=(k=="kmpl"?s.kmpl:s.v[k=="qty"?s.by:k])??""});
+  $("price").value=s.own[s.fuel]??SNAP[s.fuel];
+  note();calc();
+}
+all("[data-g] button").forEach(b=>b.onclick=()=>{s[b.parentNode.dataset.g]=b.dataset.v;draw()});
+all("[data-k]").forEach(i=>i.oninput=()=>{const k=i.dataset.k;if(k=="kmpl")s.kmpl=i.value;else s.v[k=="qty"?s.by:k]=i.value;calc()});
+$("price").oninput=e=>{s.own[s.fuel]=e.target.value;note();calc()};
+$("reset").onclick=()=>{delete s.own[s.fuel];draw()};
+$("add").onclick=()=>{s.tolls.push({n:"",a:""});tolls();calc()};
+addEventListener("online",note);addEventListener("offline",note);
+tolls();draw();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
