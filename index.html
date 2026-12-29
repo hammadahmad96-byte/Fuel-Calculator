@@ -51,6 +51,8 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 #out b{font-size:2.4rem}
 body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0f191d;z-index:6}
 input[type=text]{font-size:1.05rem}
+.map{width:100%;margin:12px 0 4px;padding:10px;border:1px solid var(--accent);border-radius:30px;color:var(--accent);font-weight:600}
+input[type=text]{font-size:1.05rem}
 </style>
 </head>
 <body>
@@ -63,6 +65,13 @@ input[type=text]{font-size:1.05rem}
 </div>
 <div class="box" data-tab="calc plan">
   <h2>Your journey</h2>
+  <div id="route">
+    <label class="f"><span>Start point</span><input data-k="from" type="text" placeholder="Empty = your location"></label>
+    <label class="f"><span>Destination</span><input data-k="to" type="text" placeholder="e.g. Islamabad"></label>
+    <button class="map" id="go" type="button">Calculate distance</button>
+    <small id="found" aria-live="polite"></small>
+    <small>Distance by OSRM. Data © <a href="https://www.openstreetmap.org/copyright" style="color:var(--accent)">OpenStreetMap contributors</a></small>
+  </div>
   <div class="seg" data-g="way"><button data-v="1">One-way</button><button data-v="2">Round trip</button></div>
   <div data-tab="calc">
   <div class="seg" data-g="by" id="by"><button data-v="money">By amount (Rs)</button><button data-v="litres">By litres</button></div>
@@ -108,7 +117,7 @@ const SNAP={petrol:302,diesel:313},DATE="23 December 2026";
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 let s={tab:"calc",mode:"trip",way:"1",by:"money",src:"manual",used:"litres",top:"litres",ret:"same",fuel:"petrol",kmpl:"",own:{},v:{},tolls:[]};
 try{Object.assign(s,JSON.parse(localStorage.getItem("fuelcalc"))||{})}catch(e){}
-s.v=s.v||{};
+s.v=s.v||{};delete s.v.gkey;
 const num=(n,d=2)=>n.toLocaleString("en-PK",{maximumFractionDigits:d});
 const n=k=>Math.max(0,+(k=="kmpl"?s.kmpl:s.v[k==="qty"?s.by:k])||0);
 const price=()=>Math.max(0,+(s.own[s.fuel]??SNAP[s.fuel])||0);
@@ -158,6 +167,7 @@ function draw(){
   $("by").hidden=$("qtyf").hidden=!range;$("distf").hidden=range;
   $("manualf").hidden=s.src!="manual";$("odof").hidden=s.src!="odo";
   $("retf").hidden=s.way!="2";
+  $("route").hidden=s.tab=="calc"&&range;
   $("title").textContent=s.tab=="calc"?"Fuel cost calculator":"Trip planner";
   $("qlabel").textContent=s.by=="money"?"Total amount (Rs)":"Fuel (litres)";
   $("ulabel").textContent=s.used=="litres"?"Litres topped up":"Rupees spent";
@@ -172,6 +182,31 @@ $("price").oninput=e=>{s.own[s.fuel]=e.target.value;note();calc()};
 $("reset").onclick=()=>{delete s.own[s.fuel];draw()};
 $("add").onclick=()=>{s.tolls.push({n:"",a:""});tolls();calc()};
 addEventListener("online",note);addEventListener("offline",note);
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error("The free map service is busy. Try again shortly.");return r.json()};
+async function place(q){
+  const r=await get("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q="+encodeURIComponent(q));
+  if(!r[0])throw Error("Couldn’t find “"+q+"”. Add the city name.");
+  return r[0];
+}
+const here=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(
+  p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,display_name:"Your location"}),
+  ()=>no(Error("Location unavailable. Type a start point.")),{timeout:10000}));
+$("go").onclick=async()=>{
+  const v=k=>(s.v[k]||"").trim(),from=v("from"),to=v("to"),say=t=>$("found").textContent=t;
+  if(!navigator.onLine)return say("You’re offline. Type the distance below.");
+  if(!to)return say("Enter a destination.");
+  $("go").disabled=true;say("Finding route…");
+  try{
+    const a=from?await place(from):await here();
+    await new Promise(r=>setTimeout(r,1100));
+    const b=await place(to);
+    const r=await get("https://router.project-osrm.org/route/v1/driving/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=false");
+    if(r.code!="Ok")throw Error("No driving route found.");
+    s.v.dist=(r.routes[0].distance/1000).toFixed(1);draw();
+    say(s.v.dist+" km one-way: "+a.display_name+" → "+b.display_name);
+  }catch(e){say(e instanceof TypeError?"Couldn’t reach the map service. Type the distance below.":e.message)}
+  $("go").disabled=false;
+};
 tolls();draw();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
