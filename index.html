@@ -47,12 +47,13 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 .box{background:#ffffff0a;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
 .box>h2{margin:0;color:var(--accent)}
 .box>h2~h2{margin-top:18px}
+#out{margin:28px 0 0}
+input[type=text]{font-size:1.05rem}
 </style>
 </head>
 <body>
 <main>
 <h1 id="title"></h1>
-<section id="out" aria-live="polite"></section>
 
 <div data-tab="calc">
   <div class="pick" data-g="mode"><button data-v="trip"><i aria-hidden="true">💰</i>Trip cost<small>I know the distance</small></button><button data-v="range"><i aria-hidden="true">🛣️</i>How far can I go?<small>I know my money or fuel</small></button></div>
@@ -97,6 +98,7 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
   <label class="f"><span>Fuel price (Rs per litre)</span><input id="price" type="number" inputmode="decimal"></label>
   <small id="note"></small><button class="link" id="reset">Use saved price</button>
 </div>
+<section id="out" aria-live="polite"></section>
 </main>
 <nav data-g="tab"><button data-v="calc">Calculator</button><button data-v="plan">Trip planner</button></nav>
 <script>
