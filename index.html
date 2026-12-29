@@ -8,51 +8,44 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="Fuel Cost">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f191d">
-<meta name="claude:search" content="A dark, sage accented fuel cost calculator and trip planner. Work out trip cost or range for one-way or round trips, find your real km/L from odometer readings, and add fuel top-ups and tolls. Includes a dated Pakistan fuel price you can replace.">
+<meta name="theme-color" content="#4b4fb5">
+<meta name="claude:search" content="A blue and white fuel cost calculator and trip planner. Work out trip cost or range for one-way or round trips, find your real km/L from odometer readings, and add fuel top-ups and tolls. Includes a dated Pakistan fuel price you can replace.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;--ink:#eef6f0;--mute:#9db3a8;--line:#ffffff1c;--accent:#a8d5a2;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{color-scheme:light;box-sizing:border-box;--ink:#1d1f3a;--mute:#6b6f8e;--line:#e6e8f7;--blue:#4b4fb5;--soft:#8c9ef5;--tint:#eef0fd;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:inherit}
-body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 15% 0,#3d5c4e,transparent 55%),radial-gradient(circle at 100% 60%,#1d3b45,transparent 50%),#0f191d;background-color:#0f191d;font:16px/1.4 Figtree,system-ui,sans-serif}
-main{max-width:430px;margin:auto;padding:18px 18px 100px}
-h1{font-size:1.1rem;font-weight:400;text-align:center;margin:0 0 26px}
-#out{position:relative;border-radius:18px;padding:22px;text-align:center;background:linear-gradient(165deg,#24706a,#86b980);box-shadow:0 18px 36px #0007;margin-bottom:20px}
-#out:before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:9px;border-radius:12px 12px 0 0;background:#ffffff26}
-#out b{display:block;font-size:3rem;font-weight:300;line-height:1.15;overflow-wrap:anywhere}
-.stats{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:10px}
-.f{display:block;border-bottom:1px solid var(--line);padding:10px 0 6px}
+body{margin:0;min-height:100vh;background:var(--soft);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--soft);z-index:6}
+main{max-width:430px;margin:auto;min-height:100vh;background:#fff;padding:0 16px 100px}
+h1{font-size:1.1rem;font-weight:600;margin:0 -16px;padding:18px 22px 10px;background:var(--blue);color:#fff}
+#out{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -16px 16px;padding:8px 22px 18px;border-radius:0 0 26px 26px;background:var(--blue);color:#fff;box-shadow:0 10px 20px #4b4fb540;overflow:hidden}
+#out:after{content:"₨";position:absolute;right:-18px;top:-20px;width:130px;height:130px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;font-size:3.5rem;color:#ffffff55;pointer-events:none}
+#out b{display:block;font-size:2.4rem;line-height:1.2;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;color:#dfe2ff}
+.f{display:block;background:var(--tint);border-radius:12px;padding:8px 12px 4px;margin-top:10px}
 .f span,small{display:block;font-size:.8rem;color:var(--mute)}
-input{width:100%;min-width:0;font:inherit;font-size:1.25rem;background:none;border:0;color:var(--ink);padding:4px 0}
-.seg{display:flex;gap:4px;background:#ffffff12;padding:4px;border-radius:30px;margin:12px 0 2px}
+input{width:100%;min-width:0;font:inherit;font-size:1.2rem;background:none;border:0;color:var(--ink);padding:3px 0}
 button{font:inherit;color:var(--mute);background:none;border:0;cursor:pointer}
-.seg button{flex:1;border-radius:30px;padding:8px}
-.seg button[aria-pressed=true]{background:var(--accent);color:#10201a;font-weight:600}
-button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
-h2{font-size:1rem;font-weight:600;margin:22px 0 0}
-.toll{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
-.toll input:nth-child(2){width:100px;flex:none}
-.link{color:var(--accent);padding:10px 0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0d1519f2;padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{flex:1;padding:16px 4px;border-top:2px solid transparent}
-nav button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
-[hidden]{display:none!important}
-.seg button[aria-pressed=true]{background:#a8d5a22e;color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
-.pick button{text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:#ffffff0a;color:var(--ink);font-weight:600}
-.pick button i{display:block;font-style:normal;font-size:1.7rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue)}
+.seg{display:flex;gap:4px;background:var(--tint);padding:4px;border-radius:12px;margin:10px 0 2px}
+.seg button{flex:1;border-radius:9px;padding:8px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick button{padding:14px 8px;border-radius:16px;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.pick button i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 8px;border-radius:12px;background:var(--soft);color:#fff;font-style:normal;font-size:1.5rem}
 .pick button small{font-weight:400}
-.pick button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#10201a}
-.pick button[aria-pressed=true] small{color:#24402f}
-.box{background:#ffffff0a;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
-.box>h2{margin:0;color:var(--accent)}
+.pick button[aria-pressed=true]{border-color:var(--blue);background:var(--tint)}
+.pick button[aria-pressed=true] i{background:var(--blue)}
+.box{border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 4px 14px #4b4fb512}
+h2{font-size:1rem;margin:0}
 .box>h2~h2{margin-top:18px}
-#out{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5;margin:0 0 16px;padding:14px 16px}
-#out b{font-size:2.4rem}
-body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0f191d;z-index:6}
-input[type=text]{font-size:1.05rem}
-.map{width:100%;margin:12px 0 4px;padding:10px;border:1px solid var(--accent);border-radius:30px;color:var(--accent);font-weight:600}
-input[type=text]{font-size:1.05rem}
+.toll{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:12px;padding:6px 12px;margin-top:8px}
+.toll input:nth-child(2){width:90px;flex:none}
+.link{color:var(--blue);font-weight:600;padding:10px 0}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:430px;margin:auto;display:flex;gap:8px;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;padding:12px;border-radius:12px}
+nav button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -61,17 +54,10 @@ input[type=text]{font-size:1.05rem}
 <section id="out" aria-live="polite"></section>
 
 <div data-tab="calc">
-  <div class="pick" data-g="mode"><button data-v="trip"><i aria-hidden="true">💰</i>Trip cost<small>I know the distance</small></button><button data-v="range"><i aria-hidden="true">🛣️</i>How far can I go?<small>I know my money or fuel</small></button></div>
+  <div class="pick" data-g="mode"><button data-v="trip"><i aria-hidden="true">₨</i>Trip cost<small>I know the distance</small></button><button data-v="range"><i aria-hidden="true">➜</i>How far can I go?<small>I know my money or fuel</small></button></div>
 </div>
 <div class="box" data-tab="calc plan">
   <h2>Your journey</h2>
-  <div id="route">
-    <label class="f"><span>Start point</span><input data-k="from" type="text" placeholder="Empty = your location"></label>
-    <label class="f"><span>Destination</span><input data-k="to" type="text" placeholder="e.g. Islamabad"></label>
-    <button class="map" id="go" type="button">Calculate distance</button>
-    <small id="found" aria-live="polite"></small>
-    <small>Distance by OSRM. Data © <a href="https://www.openstreetmap.org/copyright" style="color:var(--accent)">OpenStreetMap contributors</a></small>
-  </div>
   <div class="seg" data-g="way"><button data-v="1">One-way</button><button data-v="2">Round trip</button></div>
   <div data-tab="calc">
   <div class="seg" data-g="by" id="by"><button data-v="money">By amount (Rs)</button><button data-v="litres">By litres</button></div>
@@ -113,7 +99,7 @@ input[type=text]{font-size:1.05rem}
 </main>
 <nav data-g="tab"><button data-v="calc">Calculator</button><button data-v="plan">Trip planner</button></nav>
 <script>
-const SNAP={petrol:302,diesel:313},DATE="23 December 2026";
+const SNAP={petrol:305,diesel:314};let DATE="29 December 2026";
 const $=id=>document.getElementById(id),all=q=>document.querySelectorAll(q);
 let s={tab:"calc",mode:"trip",way:"1",by:"money",src:"manual",used:"litres",top:"litres",ret:"same",fuel:"petrol",kmpl:"",own:{},v:{},tolls:[]};
 try{Object.assign(s,JSON.parse(localStorage.getItem("fuelcalc"))||{})}catch(e){}
@@ -167,7 +153,6 @@ function draw(){
   $("by").hidden=$("qtyf").hidden=!range;$("distf").hidden=range;
   $("manualf").hidden=s.src!="manual";$("odof").hidden=s.src!="odo";
   $("retf").hidden=s.way!="2";
-  $("route").hidden=s.tab=="calc"&&range;
   $("title").textContent=s.tab=="calc"?"Fuel cost calculator":"Trip planner";
   $("qlabel").textContent=s.by=="money"?"Total amount (Rs)":"Fuel (litres)";
   $("ulabel").textContent=s.used=="litres"?"Litres topped up":"Rupees spent";
@@ -182,32 +167,18 @@ $("price").oninput=e=>{s.own[s.fuel]=e.target.value;note();calc()};
 $("reset").onclick=()=>{delete s.own[s.fuel];draw()};
 $("add").onclick=()=>{s.tolls.push({n:"",a:""});tolls();calc()};
 addEventListener("online",note);addEventListener("offline",note);
-const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error("The free map service is busy. Try again shortly.");return r.json()};
-async function place(q){
-  const r=await get("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q="+encodeURIComponent(q));
-  if(!r[0])throw Error("Couldn’t find “"+q+"”. Add the city name.");
-  return r[0];
-}
-const here=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(
-  p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,display_name:"Your location"}),
-  ()=>no(Error("Location unavailable. Type a start point.")),{timeout:10000}));
-$("go").onclick=async()=>{
-  const v=k=>(s.v[k]||"").trim(),from=v("from"),to=v("to"),say=t=>$("found").textContent=t;
-  if(!navigator.onLine)return say("You’re offline. Type the distance below.");
-  if(!to)return say("Enter a destination.");
-  $("go").disabled=true;say("Finding route…");
-  try{
-    const a=from?await place(from):await here();
-    await new Promise(r=>setTimeout(r,1100));
-    const b=await place(to);
-    const r=await get("https://router.project-osrm.org/route/v1/driving/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=false");
-    if(r.code!="Ok")throw Error("No driving route found.");
-    s.v.dist=(r.routes[0].distance/1000).toFixed(1);draw();
-    say(s.v.dist+" km one-way: "+a.display_name+" → "+b.display_name);
-  }catch(e){say(e instanceof TypeError?"Couldn’t reach the map service. Type the distance below.":e.message)}
-  $("go").disabled=false;
-};
 tolls();draw();
+function use(j){
+  if(!(j&&j.petrol>0&&j.diesel>0))return;
+  SNAP.petrol=j.petrol;SNAP.diesel=j.diesel;DATE=j.date;
+  if(!s.live||s.live.date!==j.date)s.own={};
+  s.live=j;draw();
+}
+use(s.live);
+const latest=()=>fetch("https://raw.githubusercontent.com/hammadahmad96-byte/Fuel-Calculator/main/prices.json",{cache:"no-store"}).then(r=>r.json()).then(use).catch(()=>{});
+latest();
+addEventListener("online",latest);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)latest()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>

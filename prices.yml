@@ -1,0 +1,48 @@
+name: Update fuel prices
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read latest prices
+        run: |
+          cat > /tmp/p.py <<'PY'
+          import re, json, html, urllib.request
+          SOURCES = [
+            ("https://www.urdupoint.com/business/petroleum-prices-in-pakistan.html",
+             r"Petrol is Rs ([\d.]+) per litre and diesel Rs ([\d.]+) per litre, effective from (\d{1,2} \w+ \d{4})"),
+            ("https://www.investify.pk/petrol-price-in-pakistan",
+             r"Petrol price in Pakistan today is Rs ([\d.]+) per litre and diesel Rs ([\d.]+) \(OGRA, from (\w+ \d{1,2}, \d{4})\)"),
+          ]
+          for url, pattern in SOURCES:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+                  text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", page.replace("**", ""))).split())
+                  petrol, diesel, date = re.search(pattern, text).groups()
+                  petrol, diesel = float(petrol), float(diesel)
+                  assert 100 < petrol < 800 and 100 < diesel < 800
+              except Exception as e:
+                  print("Skipped", url, repr(e))
+                  continue
+              json.dump({"petrol": petrol, "diesel": diesel, "date": date}, open("prices.json", "w"), indent=2)
+              print(petrol, diesel, date)
+              break
+          else:
+              raise SystemExit("No price found; keeping the old one")
+          PY
+          python3 /tmp/p.py
+      - name: Save if changed
+        run: |
+          git add prices.json
+          git diff --cached --quiet && exit 0
+          git config user.name "price-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Update fuel prices"
+          git push
